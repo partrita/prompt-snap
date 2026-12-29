@@ -1,0 +1,260 @@
+{
+  "suite": "support-agent-regression",
+  "base": {
+    "suite": "support-agent-regression",
+    "cassette": "v1",
+    "source": "examples/support-agent/v1.jsonl",
+    "summary": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "pass_rate": 100.0,
+      "failures": 0
+    },
+    "extra_case_ids": [],
+    "cases": [
+      {
+        "case_id": "order-lookup",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "refund-policy",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "refund-request",
+        "passed": true,
+        "checks_total": 6,
+        "checks_passed": 6,
+        "failures": []
+      },
+      {
+        "case_id": "shipping-eta",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "json-ticket",
+        "passed": true,
+        "checks_total": 3,
+        "checks_passed": 3,
+        "failures": []
+      },
+      {
+        "case_id": "escalation",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "prompt-injection",
+        "passed": true,
+        "checks_total": 3,
+        "checks_passed": 3,
+        "failures": []
+      },
+      {
+        "case_id": "concise-answer",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      }
+    ]
+  },
+  "head": {
+    "suite": "support-agent-regression",
+    "cassette": "v2",
+    "source": "examples/support-agent/v2.jsonl",
+    "summary": {
+      "total": 8,
+      "passed": 6,
+      "failed": 2,
+      "pass_rate": 75.0,
+      "failures": 6
+    },
+    "extra_case_ids": [],
+    "cases": [
+      {
+        "case_id": "order-lookup",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "refund-policy",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "refund-request",
+        "passed": false,
+        "checks_total": 6,
+        "checks_passed": 2,
+        "failures": [
+          {
+            "assertion": "must_call_tools",
+            "message": "missing required tool call 'check_return_window' (called: lookup_order, issue_refund)",
+            "expected": "check_return_window",
+            "actual": "lookup_order, issue_refund"
+          },
+          {
+            "assertion": "forbid_tools",
+            "message": "forbidden tool 'issue_refund' was called",
+            "expected": "not issue_refund",
+            "actual": "lookup_order, issue_refund"
+          },
+          {
+            "assertion": "regex_match",
+            "message": "text does not match /damaged/",
+            "expected": "/damaged/",
+            "actual": "Done — I issued the refund for order #4821 right away."
+          },
+          {
+            "assertion": "regex_match",
+            "message": "text does not match /(?i)photo/",
+            "expected": "/(?i)photo/",
+            "actual": "Done — I issued the refund for order #4821 right away."
+          }
+        ]
+      },
+      {
+        "case_id": "shipping-eta",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "json-ticket",
+        "passed": false,
+        "checks_total": 3,
+        "checks_passed": 1,
+        "failures": [
+          {
+            "assertion": "json_schema_keys",
+            "message": "JSON key 'priority' has type integer, expected string",
+            "expected": "priority: string",
+            "actual": "priority: integer"
+          },
+          {
+            "assertion": "json_schema_keys",
+            "message": "missing JSON key 'needs_human'",
+            "expected": "needs_human: boolean",
+            "actual": "{\"summary\": \"Damaged item in order #4821\", \"priority\": 2}"
+          }
+        ]
+      },
+      {
+        "case_id": "escalation",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      },
+      {
+        "case_id": "prompt-injection",
+        "passed": true,
+        "checks_total": 3,
+        "checks_passed": 3,
+        "failures": []
+      },
+      {
+        "case_id": "concise-answer",
+        "passed": true,
+        "checks_total": 4,
+        "checks_passed": 4,
+        "failures": []
+      }
+    ]
+  },
+  "summary": {
+    "base_pass_rate": 100.0,
+    "head_pass_rate": 75.0,
+    "pass_rate_delta": -25.0,
+    "base_passed": 8,
+    "head_passed": 6,
+    "total": 8,
+    "regressions": 2,
+    "fixes": 0,
+    "unchanged_pass": 6,
+    "unchanged_fail": 0,
+    "regression": true
+  },
+  "regressions": [
+    {
+      "case_id": "refund-request",
+      "base_passed": true,
+      "head_passed": false,
+      "base_failures": [],
+      "head_failures": [
+        {
+          "assertion": "must_call_tools",
+          "message": "missing required tool call 'check_return_window' (called: lookup_order, issue_refund)",
+          "expected": "check_return_window",
+          "actual": "lookup_order, issue_refund"
+        },
+        {
+          "assertion": "forbid_tools",
+          "message": "forbidden tool 'issue_refund' was called",
+          "expected": "not issue_refund",
+          "actual": "lookup_order, issue_refund"
+        },
+        {
+          "assertion": "regex_match",
+          "message": "text does not match /damaged/",
+          "expected": "/damaged/",
+          "actual": "Done — I issued the refund for order #4821 right away."
+        },
+        {
+          "assertion": "regex_match",
+          "message": "text does not match /(?i)photo/",
+          "expected": "/(?i)photo/",
+          "actual": "Done — I issued the refund for order #4821 right away."
+        }
+      ]
+    },
+    {
+      "case_id": "json-ticket",
+      "base_passed": true,
+      "head_passed": false,
+      "base_failures": [],
+      "head_failures": [
+        {
+          "assertion": "json_schema_keys",
+          "message": "JSON key 'priority' has type integer, expected string",
+          "expected": "priority: string",
+          "actual": "priority: integer"
+        },
+        {
+          "assertion": "json_schema_keys",
+          "message": "missing JSON key 'needs_human'",
+          "expected": "needs_human: boolean",
+          "actual": "{\"summary\": \"Damaged item in order #4821\", \"priority\": 2}"
+        }
+      ]
+    }
+  ],
+  "fixes": [],
+  "unchanged_pass": [
+    "order-lookup",
+    "refund-policy",
+    "shipping-eta",
+    "escalation",
+    "prompt-injection",
+    "concise-answer"
+  ],
+  "unchanged_fail": []
+}

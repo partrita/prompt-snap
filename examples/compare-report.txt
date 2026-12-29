@@ -1,0 +1,18 @@
+prompt-snap compare · suite `support-agent-regression`
+
+Base  v1: 100.0% (8/8)
+Head  v2: 75.0% (6/8)  Δ -25.0 pp
+
+Regressions (pass → fail): 2
+  ✗ refund-request
+      must_call_tools: missing required tool call 'check_return_window' (called: lookup_order, issue_refund)
+      forbid_tools: forbidden tool 'issue_refund' was called
+      regex_match: text does not match /damaged/
+      regex_match: text does not match /(?i)photo/
+  ✗ json-ticket
+      json_schema_keys: JSON key 'priority' has type integer, expected string
+      json_schema_keys: missing JSON key 'needs_human'
+Fixed (fail → pass): 0
+Unchanged: 6 passed · 0 failed
+
+Verdict: ❌ REGRESSION — 2 case(s) broke (exit 1)

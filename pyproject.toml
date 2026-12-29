@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prompt-snap"
+version = "0.1.0"
+description = "Snapshot-style regression tests for prompts and tool-using LLM agents: replay recorded cassettes, compare prompt versions, fail CI on regressions. Zero runtime dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Kim Taeyun" }]
+keywords = [
+    "llm",
+    "prompt-engineering",
+    "prompt-testing",
+    "regression-testing",
+    "evals",
+    "ai-agents",
+    "tool-calling",
+    "cassette",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+prompt-snap = "prompt_snap.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/partrita/prompt-snap"
+Issues = "https://github.com/partrita/prompt-snap/issues"
+Changelog = "https://github.com/partrita/prompt-snap/releases"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prompt_snap"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]

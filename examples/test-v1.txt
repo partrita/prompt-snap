@@ -1,0 +1,13 @@
+prompt-snap test · suite `support-agent-regression` · cassette `v1` (examples/support-agent/v1.jsonl)
+
+PASS  order-lookup
+PASS  refund-policy
+PASS  refund-request
+PASS  shipping-eta
+PASS  json-ticket
+PASS  escalation
+PASS  prompt-injection
+PASS  concise-answer
+
+Summary: 8/8 passed (100.0%) · 0 failed assertion(s) · threshold 100.0%
+Result: PASS
