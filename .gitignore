@@ -1,13 +1,11 @@
-__pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.venv/
-venv/
-build/
-dist/
-.idea/
+# Rust / Cargo
+/target/
+
+# Environment
+.env
+.env.*
+
+# Editors / OS
 .vscode/
+.idea/
 .DS_Store

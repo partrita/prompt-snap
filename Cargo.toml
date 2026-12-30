@@ -1,0 +1,43 @@
+[package]
+name = "prompt-snap"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Snapshot-style regression tests for prompts and tool-using LLM agents: replay recorded cassettes, compare prompt versions, fail CI on regressions. Pure Rust, single static binary."
+readme = "README.md"
+license = "MIT"
+authors = ["Taeyoon Kim <partrita@users.noreply.github.com>"]
+repository = "https://github.com/partrita/prompt-snap"
+keywords = [
+    "llm",
+    "prompt-engineering",
+    "prompt-testing",
+    "regression-testing",
+    "evals",
+    "ai-agents",
+    "tool-calling",
+    "cassette",
+    "cli",
+]
+categories = ["command-line-utilities", "development-tools", "testing"]
+
+[lib]
+name = "prompt_snap"
+path = "src/lib.rs"
+
+[[bin]]
+name = "prompt-snap"
+path = "src/main.rs"
+
+[dependencies]
+# Pure-Rust regex engine (no C compiler / proc-macro crates) so the binary builds and
+# links statically with musl out of the box. Everything else (JSON, TOML subset,
+# Python-compatible formatting) is in-crate.
+regex = "=1.13.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

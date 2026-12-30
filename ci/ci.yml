@@ -1,3 +1,6 @@
+# GitHub Actions CI workflow (Rust, v0.2.0).
+# Kept under ci/ because the Pickle GitHub App has no 'workflows' write permission.
+# Copy this file to .github/workflows/ci.yml (GitHub web UI or a token with workflow scope) to enable it.
 name: CI
 
 on:
@@ -6,40 +9,83 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
+          components: rustfmt, clippy
 
-      - name: Install
-        run: python -m pip install -e ".[dev]"
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Lint
-        run: ruff check .
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
 
       - name: Test
-        run: pytest
+        run: cargo test --locked
 
-  build:
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Smoke-test the CLI exit codes
+        run: |
+          BIN=target/release/prompt-snap
+          $BIN version
+          set +e
+          $BIN test examples/support-agent/suite.json --cassette examples/support-agent/v1.jsonl >/dev/null; echo "test v1 exit=$? (expect 0)"
+          $BIN test examples/support-agent/suite.json --cassette examples/support-agent/v2.jsonl >/dev/null; echo "test v2 exit=$? (expect 1)"
+          $BIN compare examples/support-agent/suite.json --base examples/support-agent/v1.jsonl --head examples/support-agent/v2.jsonl >/dev/null; echo "compare exit=$? (expect 1)"
+          $BIN compare examples/support-agent/suite.json --base examples/support-agent/v1.jsonl --head examples/support-agent/v1.jsonl >/dev/null; echo "compare same exit=$? (expect 0)"
+          $BIN test no/such/suite.json --cassette examples/support-agent/v1.jsonl 2>/dev/null; echo "missing suite exit=$? (expect 2)"
+          $BIN test examples/support-agent/suite.json --cassette examples/support-agent/v1.jsonl --format yaml 2>/dev/null; echo "bad format exit=$? (expect 2)"
+          set -e
+
+      - name: Dogfood (the committed example reports must reproduce byte-for-byte)
+        run: |
+          BIN=target/release/prompt-snap
+          set +e
+          $BIN compare examples/support-agent/suite.json --base examples/support-agent/v1.jsonl --head examples/support-agent/v2.jsonl > /tmp/compare-report.txt; test $? -eq 1 || exit 1
+          $BIN compare examples/support-agent/suite.json --base examples/support-agent/v1.jsonl --head examples/support-agent/v2.jsonl --format markdown > /tmp/compare-report.md; test $? -eq 1 || exit 1
+          $BIN compare examples/support-agent/suite.json --base examples/support-agent/v1.jsonl --head examples/support-agent/v2.jsonl --format json > /tmp/compare-report.json; test $? -eq 1 || exit 1
+          $BIN test examples/support-agent/suite.json --cassette examples/support-agent/v1.jsonl > /tmp/test-v1.txt; test $? -eq 0 || exit 1
+          $BIN test examples/support-agent/suite.json --cassette examples/support-agent/v2.jsonl --format markdown > /tmp/test-v2.md; test $? -eq 1 || exit 1
+          set -e
+          diff -u examples/compare-report.txt /tmp/compare-report.txt
+          diff -u examples/compare-report.md /tmp/compare-report.md
+          diff -u examples/compare-report.json /tmp/compare-report.json
+          diff -u examples/test-v1.txt /tmp/test-v1.txt
+          diff -u examples/test-v2.md /tmp/test-v2.md
+
+  build-static:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-      - run: python -m pip install build
-      - run: python -m build
-      - uses: actions/upload-artifact@v4
+          targets: x86_64-unknown-linux-musl
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build static musl binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+
+      - name: Smoke-test the static binary
+        run: |
+          BIN=target/x86_64-unknown-linux-musl/release/prompt-snap
+          $BIN version
+          file $BIN
+
+      - uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: dist/
+          name: prompt-snap-x86_64-unknown-linux-musl
+          path: target/x86_64-unknown-linux-musl/release/prompt-snap
