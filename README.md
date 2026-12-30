@@ -272,4 +272,4 @@ The GitHub Actions workflow is kept at [`ci/ci.yml`](ci/ci.yml): copy it to `.gi
 
 ## License
 
-MIT © 2026 Kim Taeyun — see [LICENSE](LICENSE).
+MIT © 2026 Taeyoon Kim — see [LICENSE](LICENSE).
